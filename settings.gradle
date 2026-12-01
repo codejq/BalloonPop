@@ -1,2 +1,20 @@
-//include ':switchCompatLibrary'
-include ':BalloonPop'
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = 'BalloonPop'
+
+// Google Play app (com.quantum_billing.balloonpop). The legacy module in
+// BalloonPop/ is no longer built; it only holds the web game in
+// BalloonPop/src/main/assets/www, which app/ packages and Pages publishes.
+include ':app'
