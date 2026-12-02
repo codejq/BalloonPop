@@ -4,7 +4,7 @@
 set -x
 OUT=screenshots; mkdir -p "$OUT"
 PKG=com.quantum_billing.balloonpop
-APK=$(find out -name '*.apk' | head -1)
+APK=$(find out -name '*play*.apk' | head -1)
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell svc wifi disable
 adb shell svc data disable

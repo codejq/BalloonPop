@@ -3,17 +3,18 @@ plugins {
 }
 
 // Release signing comes from CI environment variables (GitHub secrets).
-def ksPath = System.getenv('KEYSTORE_PATH')
+def ksPath = System.getenv('KEYSTORE_PATH')                // new app's upload key
+def legacyKsPath = System.getenv('LEGACY_KEYSTORE_PATH')   // com.piisoft.balloonpop upload key
+def vc = (System.getenv('VERSION_CODE') ?: '1') as int
 
 android {
     namespace 'com.quantum_billing.balloonpop'
     compileSdk 36
 
     defaultConfig {
-        applicationId 'com.quantum_billing.balloonpop'
         minSdk 24
         targetSdk 36
-        versionCode((System.getenv('VERSION_CODE') ?: '1') as int)
+        versionCode vc
         versionName '2.0.0'
     }
 
@@ -27,12 +28,39 @@ android {
                 storeType 'pkcs12'
             }
         }
+        legacy {
+            if (legacyKsPath) {
+                storeFile file(legacyKsPath)
+                storePassword System.getenv('LEGACY_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('LEGACY_KEY_ALIAS')
+                keyPassword System.getenv('LEGACY_KEYSTORE_PASSWORD')
+                storeType 'pkcs12'
+            }
+        }
+    }
+
+    // Two Play listings built from the same game:
+    //  play   - Balloon Pop: Learn & Play (com.quantum_billing.balloonpop)
+    //  legacy - the original BalloonPop listing (com.piisoft.balloonpop); its
+    //           version codes must stay above the last 2023 release (19005).
+    flavorDimensions 'store'
+    productFlavors {
+        play {
+            dimension 'store'
+            applicationId 'com.quantum_billing.balloonpop'
+            signingConfig ksPath ? signingConfigs.release : signingConfigs.debug
+        }
+        legacy {
+            dimension 'store'
+            applicationId 'com.piisoft.balloonpop'
+            versionCode 20000 + vc
+            signingConfig legacyKsPath ? signingConfigs.legacy : signingConfigs.debug
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig ksPath ? signingConfigs.release : signingConfigs.debug
         }
     }
 
